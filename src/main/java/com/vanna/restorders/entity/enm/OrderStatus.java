@@ -1,4 +1,4 @@
-package com.vanna.restorders.entity;
+package com.vanna.restorders.entity.enm;
 
 public enum OrderStatus {
     CREATED,
