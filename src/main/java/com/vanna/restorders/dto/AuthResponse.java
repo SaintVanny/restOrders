@@ -5,9 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * DTO для ответа с JWT-токеном после успешной аутентификации
- */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

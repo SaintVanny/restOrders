@@ -8,9 +8,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
-/**
- * DTO для информации о пользователе
- */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

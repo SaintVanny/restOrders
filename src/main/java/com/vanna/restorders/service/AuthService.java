@@ -36,7 +36,7 @@ public class AuthService {
         User user = User.builder()
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(UserRole.USER) // По умолчанию роль USER
+                .role(UserRole.USER) // Default role is USER
                 .build();
 
         userRepository.save(user);
