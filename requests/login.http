@@ -5,3 +5,7 @@ Content-Type: application/json
   "username": "Diman",
   "password": "Diman123"
 }
+
+> {%
+client.global.set("auth_token", response.body.token);
+%}

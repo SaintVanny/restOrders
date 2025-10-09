@@ -15,10 +15,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Фильтр для проверки JWT токена в каждом запросе
- * Извлекает токен из заголовка Authorization и аутентифицирует пользователя
- */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -26,9 +22,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
 
-    /**
-     * Проверяет JWT токен и устанавливает аутентификацию в SecurityContext
-     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -50,7 +43,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken authenticationToken =
                         new UsernamePasswordAuthenticationToken(
                                 userDetails,
-                                null,
+                                jwt, // Сохраняем токен в credentials для доступа в сервисах
                                 userDetails.getAuthorities()
                         );
                 authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

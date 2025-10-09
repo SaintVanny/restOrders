@@ -68,6 +68,8 @@ public class AuthService {
                 .build();
     }
 
+
+//    public UserResponse getCurrentUser(String token) {
     public UserResponse getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
@@ -79,6 +81,7 @@ public class AuthService {
                 .id(user.getId())
                 .username(user.getUsername())
                 .role(user.getRole())
+//                .token(token) // Токен передается из контроллера
                 .build();
     }
 }

@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -33,14 +34,13 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Получить информацию о текущем аутентифицированном пользователе
-     * @param authorizationHeader JWT токен в формате "Bearer {token}"
-     */
     @GetMapping("/me")
-    public ResponseEntity<UserResponse> getCurrentUser(
-            @RequestHeader("Authorization") String authorizationHeader) {
+    public ResponseEntity<UserResponse> getCurrentUser() {
+//    public ResponseEntity<UserResponse> getCurrentUser(Authentication authentication) {
+//        String token = (String) authentication.getCredentials();
+
         UserResponse response = authService.getCurrentUser();
+//        UserResponse response = authService.getCurrentUser(token);
         return ResponseEntity.ok(response);
     }
 }
