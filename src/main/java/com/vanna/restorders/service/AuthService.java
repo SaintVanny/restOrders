@@ -10,7 +10,6 @@ import com.vanna.restorders.entity.enm.UserRole;
 import com.vanna.restorders.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,9 +17,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Сервис для аутентификации и регистрации пользователей
- */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -69,7 +65,6 @@ public class AuthService {
     }
 
 
-//    public UserResponse getCurrentUser(String token) {
     public UserResponse getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
@@ -81,7 +76,6 @@ public class AuthService {
                 .id(user.getId())
                 .username(user.getUsername())
                 .role(user.getRole())
-//                .token(token) // Токен передается из контроллера
                 .build();
     }
 }
