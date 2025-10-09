@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 public class RegisterRequest {
 
     
-    @NotBlank(message = "Username is required")//todo
+    @NotBlank(message = "Username is required")
     @Size(min = 3, max = 255, message = "Username must be between 3 and 255 characters")
     private String username;
 

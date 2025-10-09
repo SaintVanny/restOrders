@@ -17,3 +17,7 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+jwt:
+  secret: my-256-bit-secret-key-change-this-in-production-please-make-it-long-enough-for-hs256
+  expiration: 86400000  # 24 hours
