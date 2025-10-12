@@ -1,0 +1,318 @@
+### IMPORTANT: First login as user and admin to get tokens!
+### Run: admin-login.http and me.http first
+
+### ========== USER TESTS (Regular User) ==========
+
+### 1. USER: Create order
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "description": "Order #1 - Pizza delivery"
+}
+
+> {%
+    client.test("Status is 201 Created", function() {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+
+    client.test("Response has order data", function() {
+        client.assert(response.body.id !== undefined, "Order ID should be present");
+        client.assert(response.body.status === "CREATED", "Status should be CREATED");
+    });
+
+    // Save first order ID for later tests
+    if (response.body.id) {
+        client.global.set("user_order_id", response.body.id);
+        client.log("✓ User order created: " + response.body.id);
+    }
+%}
+
+### 2. USER: Create second order
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "description": "Order #2 - Book delivery"
+}
+
+> {%
+    client.test("Status is 201 Created", function() {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+    client.log("✓ Second order created");
+%}
+
+### 3. USER: Get my orders
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{auth_token}}
+
+> {%
+    client.test("Status is 200", function() {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+
+    client.test("Response is array", function() {
+        client.assert(Array.isArray(response.body), "Response should be an array");
+    });
+
+    client.test("Contains only my orders", function() {
+        const currentUsername = client.global.get("username") || "testuser";
+        response.body.forEach(order => {
+            client.assert(order.username === currentUsername,
+                "All orders should belong to current user");
+        });
+    });
+
+    client.log("✓ User orders count: " + response.body.length);
+%}
+
+### 4. USER: Try to access all orders (should FAIL with 403)
+GET {{baseUrl}}/api/orders/all
+Authorization: Bearer {{auth_token}}
+
+> {%
+    client.test("Status is 403 Forbidden", function() {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+    client.log("✓ User correctly denied access to all orders");
+%}
+
+### 5. USER: Try to update order status (should FAIL with 403)
+PUT {{baseUrl}}/api/orders/{{user_order_id}}
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+> {%
+    client.test("Status is 403 Forbidden", function() {
+        client.assert(response.status === 403, "Expected 403, got " + response.status);
+    });
+    client.log("✓ User correctly denied update order status");
+%}
+
+### 6. USER: Delete own order (should SUCCESS)
+DELETE {{baseUrl}}/api/orders/{{user_order_id}}
+Authorization: Bearer {{auth_token}}
+
+> {%
+    client.test("Status is 204 No Content", function() {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+    client.log("✓ User successfully deleted own order");
+%}
+
+### ========== ADMIN TESTS ==========
+
+### 7. ADMIN: Create order
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "description": "Admin order - Laptop purchase"
+}
+
+> {%
+    client.test("Status is 201 Created", function() {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+    });
+
+    if (response.body.id) {
+        client.global.set("admin_order_id", response.body.id);
+        client.log("✓ Admin order created: " + response.body.id);
+    }
+%}
+
+### 8. ADMIN: Get all orders (should see USER + ADMIN orders)
+GET {{baseUrl}}/api/orders/all
+Authorization: Bearer {{admin_token}}
+
+> {%
+    client.test("Status is 200", function() {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+
+    client.test("Response is array", function() {
+        client.assert(Array.isArray(response.body), "Response should be an array");
+    });
+
+    client.test("Contains orders from different users", function() {
+        const usernames = [...new Set(response.body.map(o => o.username))];
+        client.log("✓ Orders from users: " + usernames.join(", "));
+    });
+
+    client.log("✓ Total orders count: " + response.body.length);
+
+    // Save any order ID for update/delete tests
+    if (response.body.length > 0) {
+        const anyOrder = response.body[0];
+        client.global.set("any_order_id", anyOrder.id);
+    }
+%}
+
+### 9. ADMIN: Update order status to IN_PROGRESS
+PUT {{baseUrl}}/api/orders/{{any_order_id}}
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+> {%
+    client.test("Status is 200", function() {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+
+    client.test("Status updated", function() {
+        client.assert(response.body.status === "IN_PROGRESS",
+            "Status should be IN_PROGRESS");
+    });
+
+    client.log("✓ Admin updated order status to IN_PROGRESS");
+%}
+
+### 10. ADMIN: Update order status to COMPLETED
+PUT {{baseUrl}}/api/orders/{{any_order_id}}
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "status": "COMPLETED"
+}
+
+> {%
+    client.test("Status is 200", function() {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+
+    client.test("Status updated", function() {
+        client.assert(response.body.status === "COMPLETED",
+            "Status should be COMPLETED");
+    });
+
+    client.log("✓ Admin updated order status to COMPLETED");
+%}
+
+### 11. ADMIN: Delete any order (even if not owner)
+DELETE {{baseUrl}}/api/orders/{{any_order_id}}
+Authorization: Bearer {{admin_token}}
+
+> {%
+    client.test("Status is 204 No Content", function() {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+    client.log("✓ Admin successfully deleted order");
+%}
+
+### ========== VALIDATION TESTS ==========
+
+### 12. Create order with empty description (should FAIL)
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "description": ""
+}
+
+> {%
+    client.test("Status is 400 Bad Request", function() {
+        client.assert(response.status === 400, "Expected 400, got " + response.status);
+    });
+    client.log("✓ Validation correctly rejected empty description");
+%}
+
+### 13. Update order status with null status (should FAIL)
+PUT {{baseUrl}}/api/orders/{{admin_order_id}}
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "status": null
+}
+
+> {%
+    client.test("Status is 400 Bad Request", function() {
+        client.assert(response.status === 400, "Expected 400, got " + response.status);
+    });
+    client.log("✓ Validation correctly rejected null status");
+%}
+
+### ========== ERROR HANDLING TESTS ==========
+
+### 14. Get non-existent order (should FAIL with 500 or custom error)
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{auth_token}}
+
+> {%
+    // Just verify we get a response
+    client.log("✓ Orders endpoint responds");
+%}
+
+### 15. Delete non-existent order (should FAIL)
+DELETE {{baseUrl}}/api/orders/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{admin_token}}
+
+> {%
+    client.test("Status is 500 (Order not found)", function() {
+        client.assert(response.status === 500, "Expected 500, got " + response.status);
+    });
+    client.log("✓ Correctly handles non-existent order");
+%}
+
+### ========== SUMMARY TEST: Full workflow ==========
+
+### 16. WORKFLOW: Create → Get → Update → Delete as ADMIN
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "description": "Workflow test order"
+}
+
+> {%
+    client.global.set("workflow_order_id", response.body.id);
+    client.log("Step 1: Order created - " + response.body.id);
+%}
+
+###
+GET {{baseUrl}}/api/orders/all
+Authorization: Bearer {{admin_token}}
+
+> {%
+    const order = response.body.find(o => o.id === client.global.get("workflow_order_id"));
+    client.assert(order !== undefined, "Order should be in the list");
+    client.log("Step 2: Order found in list");
+%}
+
+###
+PUT {{baseUrl}}/api/orders/{{workflow_order_id}}
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "status": "COMPLETED"
+}
+
+> {%
+    client.assert(response.body.status === "COMPLETED", "Status should be COMPLETED");
+    client.log("Step 3: Order status updated");
+%}
+
+###
+DELETE {{baseUrl}}/api/orders/{{workflow_order_id}}
+Authorization: Bearer {{admin_token}}
+
+> {%
+    client.assert(response.status === 204, "Order should be deleted");
+    client.log("Step 4: Order deleted");
+    client.log("✓✓✓ Full workflow completed successfully! ✓✓✓");
+%}

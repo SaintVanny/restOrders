@@ -1,6 +1,6 @@
 package com.vanna.restorders.controller;
 
-import com.vanna.restorders.dto.UserResponse;
+import com.vanna.restorders.dto.users.UserResponse;
 import com.vanna.restorders.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

@@ -1,4 +1,4 @@
-package com.vanna.restorders.dto;
+package com.vanna.restorders.dto.users;
 
 import com.vanna.restorders.entity.enm.UserRole;
 import lombok.AllArgsConstructor;

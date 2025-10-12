@@ -1,4 +1,4 @@
-package com.vanna.restorders.dto;
+package com.vanna.restorders.dto.users;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -28,7 +28,6 @@ public class Order {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-
     @Column(name = "description", nullable = false, columnDefinition = "TEXT")
     private String description;
 

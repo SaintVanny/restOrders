@@ -1,10 +1,10 @@
 package com.vanna.restorders.service;
 
 import com.vanna.restorders.config.JwtUtil;
-import com.vanna.restorders.dto.AuthResponse;
-import com.vanna.restorders.dto.LoginRequest;
-import com.vanna.restorders.dto.RegisterRequest;
-import com.vanna.restorders.dto.UserResponse;
+import com.vanna.restorders.dto.users.AuthResponse;
+import com.vanna.restorders.dto.users.LoginRequest;
+import com.vanna.restorders.dto.users.RegisterRequest;
+import com.vanna.restorders.dto.users.UserResponse;
 import com.vanna.restorders.entity.User;
 import com.vanna.restorders.entity.enm.UserRole;
 import com.vanna.restorders.repository.UserRepository;

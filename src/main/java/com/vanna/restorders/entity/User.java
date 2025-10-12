@@ -24,7 +24,6 @@ public class User {
     @Column(name = "id", nullable = false)
     private UUID id;
 
-   
     @Column(name = "username", nullable = false, unique = true, length = 255)
     private String username;
     
