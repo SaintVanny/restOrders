@@ -30,6 +30,7 @@ Authorization: Bearer {{admin_token}}
 
 ### Delete user by ID
 DELETE http://localhost:8080/api/users/{{test_user_id}}
+#DELETE http://localhost:8080/api/users/e9a2765a-5ef5-4c08-930d-82bdacf898a0
 Authorization: Bearer {{admin_token}}
 
 > {%
