@@ -13,7 +13,6 @@ Content-Type: application/json
     client.log("✓ Admin logged in, token: " + response.body.token.substring(0, 30) + "...");
 %}
 
-x
 ### Get all users
 GET http://localhost:8080/api/users
 Authorization: Bearer {{admin_token}}

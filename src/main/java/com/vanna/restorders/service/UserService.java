@@ -26,11 +26,14 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteUser(UUID id) {
-        if (!userRepository.existsById(id)) {
-            throw new RuntimeException("User not found with id: " + id);
-        }
+    public String deleteUser(UUID id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        String username = user.getUsername();
         userRepository.deleteById(id);
+
+        return "User '" + username + "' (ID: " + id + ") has been successfully deleted";
     }
 
     private UserResponse mapToUserResponse(User user) {

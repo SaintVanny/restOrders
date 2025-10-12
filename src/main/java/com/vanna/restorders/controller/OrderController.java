@@ -1,5 +1,6 @@
 package com.vanna.restorders.controller;
 
+import com.vanna.restorders.dto.MessageResponse;
 import com.vanna.restorders.dto.orders.CreateOrderRequest;
 import com.vanna.restorders.dto.orders.OrderResponse;
 import com.vanna.restorders.dto.orders.UpdateOrderStatusRequest;
@@ -65,8 +66,11 @@ public class OrderController {
      * Delete order (OWNER or ADMIN)
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteOrder(@PathVariable UUID id) {
-        orderService.deleteOrder(id);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    public ResponseEntity<MessageResponse> deleteOrder(@PathVariable UUID id) {
+        String message = orderService.deleteOrder(id);
+        MessageResponse response = MessageResponse.builder()
+                .message(message)
+                .build();
+        return ResponseEntity.ok(response);
     }
 }

@@ -65,13 +65,8 @@ public class OrderService {
         return mapToOrderResponse(updatedOrder);
     }
 
-    /**
-     * Delete order (owner OR ADMIN)
-     * Complex authorization: checks if user is order owner or admin
-     * @param orderId order UUID
-     */
     @Transactional
-    public void deleteOrder(UUID orderId) {
+    public String deleteOrder(UUID orderId) {
         Order order = findOrderById(orderId);
         User currentUser = userService.getCurrentAuthenticatedUser();
 
@@ -79,7 +74,10 @@ public class OrderService {
             throw new RuntimeException("Access denied: You can only delete your own orders");
         }
 
+        String orderDescription = order.getDescription();
         orderRepository.delete(order);
+
+        return "Order '" + orderDescription + "' (ID: " + orderId + ") has been successfully deleted";
     }
 
 

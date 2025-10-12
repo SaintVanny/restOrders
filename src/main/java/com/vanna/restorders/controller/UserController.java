@@ -1,5 +1,6 @@
 package com.vanna.restorders.controller;
 
+import com.vanna.restorders.dto.MessageResponse;
 import com.vanna.restorders.dto.users.UserResponse;
 import com.vanna.restorders.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -26,8 +27,11 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
-        userService.deleteUser(id);
-        return ResponseEntity.status(204).build();
+    public ResponseEntity<MessageResponse> deleteUser(@PathVariable UUID id) {
+        String message = userService.deleteUser(id);
+        MessageResponse response = MessageResponse.builder()
+                .message(message)
+                .build();
+        return ResponseEntity.ok(response);
     }
 }
