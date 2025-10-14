@@ -1,6 +1,7 @@
 package com.vanna.restorders.annotation.swagger.userAnnotation;
 
-import com.vanna.restorders.dto.ErrorResponse;
+import com.vanna.restorders.annotation.swagger.common.ApiForbidden;
+import com.vanna.restorders.annotation.swagger.common.ApiUnauthorized;
 import com.vanna.restorders.dto.users.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -30,15 +31,9 @@ import java.lang.annotation.Target;
                                 schema = @Schema(implementation = UserResponse.class)
                         )
                 )
-        ),
-        @ApiResponse(
-                responseCode = "400",
-                description = "Unauthorized",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = ErrorResponse.class)
-                )
         )
 })
+@ApiUnauthorized
+@ApiForbidden
 public @interface GetAllUsersOperation {
 }

@@ -1,6 +1,7 @@
 package com.vanna.restorders.annotation.swagger.authAnnotation;
 
-import com.vanna.restorders.dto.ErrorResponse;
+import com.vanna.restorders.annotation.swagger.common.ApiNotFound;
+import com.vanna.restorders.annotation.swagger.common.ApiUnauthorized;
 import com.vanna.restorders.dto.users.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -29,15 +30,9 @@ import java.lang.annotation.Target;
                         mediaType = "application/json",
                         schema = @Schema(implementation = UserResponse.class)
                 )
-        ),
-        @ApiResponse(
-                responseCode = "400",
-                description = "Unauthorized - invalid or missing JWT token",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = ErrorResponse.class)
-                )
         )
 })
+@ApiUnauthorized
+@ApiNotFound
 public @interface GetCurrentUserOperation {
 }

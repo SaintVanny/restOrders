@@ -1,6 +1,7 @@
 package com.vanna.restorders.annotation.swagger.orderAnnotation;
 
-import com.vanna.restorders.dto.ErrorResponse;
+import com.vanna.restorders.annotation.swagger.common.ApiBadRequest;
+import com.vanna.restorders.annotation.swagger.common.ApiUnauthorized;
 import com.vanna.restorders.dto.orders.OrderResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,15 +28,9 @@ import java.lang.annotation.Target;
                         mediaType = "application/json",
                         schema = @Schema(implementation = OrderResponse.class)
                 )
-        ),
-        @ApiResponse(
-                responseCode = "400",
-                description = "Invalid input data",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = ErrorResponse.class)
-                )
         )
 })
+@ApiUnauthorized
+@ApiBadRequest
 public @interface CreateOrderOperation {
 }

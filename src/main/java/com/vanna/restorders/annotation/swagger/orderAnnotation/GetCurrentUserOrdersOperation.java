@@ -1,6 +1,6 @@
 package com.vanna.restorders.annotation.swagger.orderAnnotation;
 
-import com.vanna.restorders.dto.ErrorResponse;
+import com.vanna.restorders.annotation.swagger.common.ApiUnauthorized;
 import com.vanna.restorders.dto.orders.OrderResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -30,15 +30,8 @@ import java.lang.annotation.Target;
                                 schema = @Schema(implementation = OrderResponse.class)
                         )
                 )
-        ),
-        @ApiResponse(
-                responseCode = "401",
-                description = "Unauthorized",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = ErrorResponse.class)
-                )
         )
 })
+@ApiUnauthorized
 public @interface GetCurrentUserOrdersOperation {
 }

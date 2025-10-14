@@ -1,6 +1,9 @@
 package com.vanna.restorders.annotation.swagger.orderAnnotation;
 
-import com.vanna.restorders.dto.ErrorResponse;
+import com.vanna.restorders.annotation.swagger.common.ApiBadRequest;
+import com.vanna.restorders.annotation.swagger.common.ApiForbidden;
+import com.vanna.restorders.annotation.swagger.common.ApiNotFound;
+import com.vanna.restorders.annotation.swagger.common.ApiUnauthorized;
 import com.vanna.restorders.dto.orders.OrderResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,15 +30,11 @@ import java.lang.annotation.Target;
                         mediaType = "application/json",
                         schema = @Schema(implementation = OrderResponse.class)
                 )
-        ),
-        @ApiResponse(
-                responseCode = "400",
-                description = "Invalid status value",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = ErrorResponse.class)
-                )
         )
 })
+@ApiUnauthorized
+@ApiForbidden
+@ApiNotFound
+@ApiBadRequest
 public @interface UpdateOrderStatusOperation {
 }

@@ -1,6 +1,8 @@
 package com.vanna.restorders.annotation.swagger.authAnnotation;
 
-import com.vanna.restorders.dto.ErrorResponse;
+import com.vanna.restorders.annotation.swagger.common.ApiBadRequest;
+import com.vanna.restorders.annotation.swagger.common.ApiForbidden;
+import com.vanna.restorders.annotation.swagger.common.ApiNotFound;
 import com.vanna.restorders.dto.users.AuthResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,15 +29,10 @@ import java.lang.annotation.Target;
                         mediaType = "application/json",
                         schema = @Schema(implementation = AuthResponse.class)
                 )
-        ),
-        @ApiResponse(
-                responseCode = "400",
-                description = "Invalid credentials",
-                content = @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = ErrorResponse.class)
-                )
         )
 })
+@ApiNotFound
+@ApiForbidden
+@ApiBadRequest
 public @interface LoginUserOperation {
 }
