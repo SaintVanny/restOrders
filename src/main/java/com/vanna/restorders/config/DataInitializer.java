@@ -38,9 +38,9 @@ public class DataInitializer implements CommandLineRunner {
                     .build();
 
             userRepository.save(admin);
-            log.info("✓ Default ADMIN user created: username='admin', password='admin'");
+            log.info("Default ADMIN user created: username='admin', password='admin'");
         } else {
-            log.info("✓ ADMIN user already exists");
+            log.info("ADMIN user already exists");
         }
     }
 }
