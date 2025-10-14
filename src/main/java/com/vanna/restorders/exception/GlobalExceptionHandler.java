@@ -14,7 +14,6 @@ public class GlobalExceptionHandler {
     
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException ex) {
-        // Determine status based on message content
         HttpStatus status = determineStatus(ex.getMessage());
 
         ErrorResponse errorResponse = ErrorResponse.builder()
@@ -27,9 +26,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(errorResponse);
     }
 
-    /**
-     * Handle validation errors (@Valid)
-     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
         String message = ex.getBindingResult()
@@ -49,20 +45,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
-    /**
-     * Determine HTTP status based on exception message
-     */
     private HttpStatus determineStatus(String message) {
         if (message.contains("already exists")) {
-            return HttpStatus.CONFLICT; // 409
+            return HttpStatus.CONFLICT;
         } else if (message.contains("not found")) {
-            return HttpStatus.NOT_FOUND; // 404
+            return HttpStatus.NOT_FOUND;
         } else if (message.contains("Access denied") || message.contains("Invalid password")) {
-            return HttpStatus.FORBIDDEN; // 403
+            return HttpStatus.FORBIDDEN;
         } else if (message.contains("Unauthorized")) {
-            return HttpStatus.UNAUTHORIZED; // 401
+            return HttpStatus.UNAUTHORIZED;
         } else {
-            return HttpStatus.INTERNAL_SERVER_ERROR; // 500
+            return HttpStatus.INTERNAL_SERVER_ERROR;
         }
     }
 }

@@ -35,12 +35,11 @@ public class AuthService {
         User user = User.builder()
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(UserRole.USER) // Default role is USER
+                .role(UserRole.USER)
                 .build();
 
         userRepository.save(user);
 
-        // Jwt
         UserDetails userDetails = userDetailsService.loadUserByUsername(user.getUsername());
         String token = jwtUtil.generateToken(userDetails);
 
