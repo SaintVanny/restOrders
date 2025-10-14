@@ -1,15 +1,11 @@
 package com.vanna.restorders.controller;
 
+import com.vanna.restorders.annotation.swagger.userAnnotation.DeleteUserOperation;
+import com.vanna.restorders.annotation.swagger.userAnnotation.GetAllUsersOperation;
 import com.vanna.restorders.dto.MessageResponse;
 import com.vanna.restorders.dto.users.UserResponse;
 import com.vanna.restorders.service.UserService;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -29,18 +25,7 @@ public class UserController {
 
     private final UserService userService;
 
-    @Operation(summary = "Get all users (ADMIN only)", description = "Returns list of all registered users. Requires ADMIN role")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Users retrieved successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(
-                                    schema = @Schema(implementation = UserResponse.class)))),
-            @ApiResponse(responseCode = "400", description = "Unauthorized",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = com.vanna.restorders.dto.ErrorResponse.class)))
-    })
+    @GetAllUsersOperation
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UserResponse>> getAllUsers() {
@@ -48,17 +33,7 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
-    @Operation(summary = "Delete user (ADMIN only)", description = "Deletes a user by ID. Requires ADMIN role")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "User deleted successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = MessageResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Unauthorized",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = com.vanna.restorders.dto.ErrorResponse.class)))
-    })
+    @DeleteUserOperation
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<MessageResponse> deleteUser(
