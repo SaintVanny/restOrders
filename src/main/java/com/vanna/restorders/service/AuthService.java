@@ -7,8 +7,10 @@ import com.vanna.restorders.dto.users.RegisterRequest;
 import com.vanna.restorders.dto.users.UserResponse;
 import com.vanna.restorders.entity.User;
 import com.vanna.restorders.entity.enm.UserRole;
+import com.vanna.restorders.exception.RestOrdersException;
 import com.vanna.restorders.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,7 +31,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new RuntimeException("Username already exists");
+            throw new RestOrdersException(HttpStatus.CONFLICT, "Username already exists");
         }
 
         User user = User.builder()
@@ -50,9 +52,9 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RestOrdersException(HttpStatus.NOT_FOUND, "User not found"));
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+            throw new RestOrdersException(HttpStatus.FORBIDDEN, "Invalid password");
         }
         UserDetails userDetails = userDetailsService.loadUserByUsername(request.getUsername());
         String token = jwtUtil.generateToken(userDetails);
@@ -68,7 +70,7 @@ public class AuthService {
         String username = authentication.getName();
 
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RestOrdersException(HttpStatus.NOT_FOUND, "User not found"));
 
         return UserResponse.builder()
                 .id(user.getId())

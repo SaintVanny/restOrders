@@ -2,8 +2,10 @@ package com.vanna.restorders.service;
 
 import com.vanna.restorders.dto.users.UserResponse;
 import com.vanna.restorders.entity.User;
+import com.vanna.restorders.exception.RestOrdersException;
 import com.vanna.restorders.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -28,7 +30,7 @@ public class UserService {
     @Transactional
     public String deleteUser(UUID id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+                .orElseThrow(() -> new RestOrdersException(HttpStatus.NOT_FOUND, "User not found with id: " + id));
 
         String username = user.getUsername();
         userRepository.deleteById(id);
@@ -49,6 +51,6 @@ public class UserService {
         String username = authentication.getName();
 
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found: " + username));
+                .orElseThrow(() -> new RestOrdersException(HttpStatus.NOT_FOUND, "User not found: " + username));
     }
 }

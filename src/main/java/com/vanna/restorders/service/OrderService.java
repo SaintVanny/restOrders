@@ -7,8 +7,10 @@ import com.vanna.restorders.entity.Order;
 import com.vanna.restorders.entity.User;
 import com.vanna.restorders.entity.enm.OrderStatus;
 import com.vanna.restorders.entity.enm.UserRole;
+import com.vanna.restorders.exception.RestOrdersException;
 import com.vanna.restorders.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,7 +73,7 @@ public class OrderService {
         User currentUser = userService.getCurrentAuthenticatedUser();
 
         if (!isOrderOwner(order, currentUser) && !isAdmin(currentUser)) {
-            throw new RuntimeException("Access denied: You can only delete your own orders");
+            throw new RestOrdersException(HttpStatus.FORBIDDEN, "Access denied: You can only delete your own orders");
         }
 
         String orderDescription = order.getDescription();
@@ -83,7 +85,7 @@ public class OrderService {
 
     private Order findOrderById(UUID orderId) {
         return orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found with id: " + orderId));
+                .orElseThrow(() -> new RestOrdersException(HttpStatus.NOT_FOUND, "Order not found with id: " + orderId));
     }
 
     private boolean isOrderOwner(Order order, User user) {

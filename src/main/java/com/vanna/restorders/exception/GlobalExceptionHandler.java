@@ -11,51 +11,41 @@ import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException ex) {
-        HttpStatus status = determineStatus(ex.getMessage());
 
+    @ExceptionHandler(RestOrdersException.class)
+    public ResponseEntity<ErrorResponse> handleRestOrdersException(RestOrdersException ex) {
         ErrorResponse errorResponse = ErrorResponse.builder()
-                .status(status.value())
-                .error(status.getReasonPhrase())
+                .status(ex.getStatus().value())
+                .error(ex.getStatus().getReasonPhrase())
                 .message(ex.getMessage())
                 .timestamp(LocalDateTime.now())
                 .build();
 
-        return ResponseEntity.status(status).body(errorResponse);
+        return ResponseEntity.status(ex.getStatus()).body(errorResponse);
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
-        String message = ex.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .reduce((a, b) -> a + "; " + b)
-                .orElse("Validation failed");
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+        String message = ex.getMessage();
+
+        if (ex instanceof MethodArgumentNotValidException validationEx) {
+            status = HttpStatus.BAD_REQUEST;
+            message = validationEx.getBindingResult()
+                    .getFieldErrors()
+                    .stream()
+                    .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                    .reduce((a, b) -> a + "; " + b)
+                    .orElse("Validation failed");
+        }
 
         ErrorResponse errorResponse = ErrorResponse.builder()
-                .status(HttpStatus.BAD_REQUEST.value())
-                .error("Validation Error")
+                .status(status.value())
+                .error(status.getReasonPhrase())
                 .message(message)
                 .timestamp(LocalDateTime.now())
                 .build();
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-    }
-
-    private HttpStatus determineStatus(String message) {
-        if (message.contains("already exists")) {
-            return HttpStatus.CONFLICT;
-        } else if (message.contains("not found")) {
-            return HttpStatus.NOT_FOUND;
-        } else if (message.contains("Access denied") || message.contains("Invalid password")) {
-            return HttpStatus.FORBIDDEN;
-        } else if (message.contains("Unauthorized")) {
-            return HttpStatus.UNAUTHORIZED;
-        } else {
-            return HttpStatus.INTERNAL_SERVER_ERROR;
-        }
+        return ResponseEntity.status(status).body(errorResponse);
     }
 }
