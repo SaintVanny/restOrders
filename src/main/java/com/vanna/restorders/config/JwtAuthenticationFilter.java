@@ -1,6 +1,6 @@
 package com.vanna.restorders.config;
 
-import com.vanna.restorders.service.CustomUserDetailsService;
+import com.vanna.restorders.service.impl.CustomUserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
