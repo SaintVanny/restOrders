@@ -1,4 +1,4 @@
-package com.vanna.restorders.config;
+package com.vanna.restorders.config.correlationId;
 
 public final class LoggingConstants {
 

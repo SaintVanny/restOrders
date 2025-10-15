@@ -1,6 +1,6 @@
 package com.vanna.restorders.service.impl;
 
-import com.vanna.restorders.config.CorrelationIdProvider;
+import com.vanna.restorders.config.correlationId.CorrelationIdProvider;
 import com.vanna.restorders.dto.orders.CreateOrderRequest;
 import com.vanna.restorders.dto.orders.OrderResponse;
 import com.vanna.restorders.dto.orders.UpdateOrderStatusRequest;

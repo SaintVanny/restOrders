@@ -1,4 +1,4 @@
-package com.vanna.restorders.config;
+package com.vanna.restorders.config.correlationId;
 
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
