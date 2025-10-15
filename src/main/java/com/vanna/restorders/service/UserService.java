@@ -1,8 +1,10 @@
 package com.vanna.restorders.service;
 
 import com.vanna.restorders.dto.users.UserResponse;
+import com.vanna.restorders.entity.Order;
 import com.vanna.restorders.entity.User;
 import com.vanna.restorders.exception.RestOrdersException;
+import com.vanna.restorders.mapper.UserMapper;
 import com.vanna.restorders.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,11 +22,11 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
 
     public List<UserResponse> getAllUsers() {
-        return userRepository.findAll().stream()
-                .map(this::mapToUserResponse)
-                .collect(Collectors.toList());
+        List<User> users = userRepository.findAll();
+        return userMapper.toResponseList(users);
     }
 
     @Transactional
@@ -36,14 +38,6 @@ public class UserService {
         userRepository.deleteById(id);
 
         return "User '" + username + "' (ID: " + id + ") has been successfully deleted";
-    }
-
-    private UserResponse mapToUserResponse(User user) {
-        return UserResponse.builder()
-                .id(user.getId())
-                .username(user.getUsername())
-                .role(user.getRole())
-                .build();
     }
 
     User getCurrentAuthenticatedUser() {

@@ -8,6 +8,7 @@ import com.vanna.restorders.entity.User;
 import com.vanna.restorders.entity.enm.OrderStatus;
 import com.vanna.restorders.entity.enm.UserRole;
 import com.vanna.restorders.exception.RestOrdersException;
+import com.vanna.restorders.mapper.OrderMapper;
 import com.vanna.restorders.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -25,6 +25,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final UserService userService;
+    private final OrderMapper orderMapper;
 
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
@@ -36,7 +37,7 @@ public class OrderService {
         order.setStatus(OrderStatus.CREATED);
 
         Order savedOrder = orderRepository.save(order);
-        return mapToOrderResponse(savedOrder);
+        return orderMapper.toResponse(savedOrder);
     }
 
     @Transactional(readOnly = true)
@@ -44,18 +45,14 @@ public class OrderService {
         User currentUser = userService.getCurrentAuthenticatedUser();
 
         List<Order> orders = orderRepository.findByUserId(currentUser.getId());
-        return orders.stream()
-                .map(this::mapToOrderResponse)
-                .collect(Collectors.toList());
+        return orderMapper.toResponseList(orders);
     }
 
 
     @Transactional(readOnly = true)
     public List<OrderResponse> getAllOrders() {
         List<Order> orders = orderRepository.findAll();
-        return orders.stream()
-                .map(this::mapToOrderResponse)
-                .collect(Collectors.toList());
+        return orderMapper.toResponseList(orders);
     }
 
     @Transactional
@@ -64,7 +61,7 @@ public class OrderService {
         order.setStatus(request.getStatus());
 
         Order updatedOrder = orderRepository.save(order);
-        return mapToOrderResponse(updatedOrder);
+        return orderMapper.toResponse(updatedOrder);
     }
 
     @Transactional
@@ -94,17 +91,5 @@ public class OrderService {
 
     private boolean isAdmin(User user) {
         return user.getRole() == UserRole.ADMIN;
-    }
-
-
-    private OrderResponse mapToOrderResponse(Order order) {
-        return OrderResponse.builder()
-                .id(order.getId())
-                .userId(order.getUser().getId())
-                .username(order.getUser().getUsername())
-                .description(order.getDescription())
-                .status(order.getStatus())
-                .createdAt(order.getCreatedAt())
-                .build();
     }
 }

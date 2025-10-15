@@ -8,6 +8,7 @@ import com.vanna.restorders.dto.users.UserResponse;
 import com.vanna.restorders.entity.User;
 import com.vanna.restorders.entity.enm.UserRole;
 import com.vanna.restorders.exception.RestOrdersException;
+import com.vanna.restorders.mapper.UserMapper;
 import com.vanna.restorders.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
+    private final UserMapper userMapper;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -72,10 +74,6 @@ public class AuthService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RestOrdersException(HttpStatus.NOT_FOUND, "User not found"));
 
-        return UserResponse.builder()
-                .id(user.getId())
-                .username(user.getUsername())
-                .role(user.getRole())
-                .build();
+        return userMapper.toResponse(user);
     }
 }
