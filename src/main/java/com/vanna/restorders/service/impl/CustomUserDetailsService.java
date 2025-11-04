@@ -1,4 +1,4 @@
-package com.vanna.restorders.service;
+package com.vanna.restorders.service.impl;
 
 import com.vanna.restorders.entity.User;
 import com.vanna.restorders.repository.UserRepository;

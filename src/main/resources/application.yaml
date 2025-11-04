@@ -21,3 +21,11 @@ spring:
 jwt:
   secret: my-256-bit-secret-key-change-this-in-production-please-make-it-long-enough-for-hs256
   expiration: 86400000  # 24 hours
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{correlationId}] %-5level %logger{36} - %msg%n"
+  level:
+    com.vanna.restorders: info
+    org.springframework.web: INFO
+    org.springframework.security: INFO
